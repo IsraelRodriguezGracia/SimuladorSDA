@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Automatización de SDA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --secondary: #3498DB;
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --light: #ECF0F1;
+            --dark: #34495E;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--light) !important;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: var(--primary);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--dark);
+            border-color: var(--dark);
+        }
+        
+        .btn-outline-primary {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .dashboard-stats {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .stats-primary {
+            background-color: var(--primary);
+        }
+        
+        .stats-secondary {
+            background-color: var(--secondary);
+        }
+        
+        .stats-success {
+            background-color: var(--success);
+        }
+        
+        .stats-warning {
+            background-color: var(--warning);
+        }
+        
+        .dashboard-stats h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        
+        .dashboard-stats p {
+            margin-bottom: 0;
+            opacity: 0.8;
+        }
+        
+        .table th {
+            background-color: var(--light);
+        }
+        
+        .badge-status {
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .badge-active {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .badge-pending {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .badge-expired {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .sidebar {
+            background-color: var(--primary);
+            color: white;
+            min-height: calc(100vh - 56px);
+            padding-top: 20px;
+        }
+        
+        .sidebar-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 10px 15px;
+            display: block;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar-link:hover, .sidebar-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--secondary);
+        }
+        
+        .sidebar-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        .section-title {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .provider-card {
+            border-left: 4px solid var(--primary);
+        }
+        
+        .provider-card.selected {
+            border-left: 4px solid var(--success);
+            background-color: rgba(46, 204, 113, 0.1);
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--success);
+            border-color: var(--success);
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background-color: var(--light);
+        }
+        
+        .timeline-item:after {
+            content: '';
+            position: absolute;
+            left: -36px;
+            top: 0;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--primary);
+        }
+        
+        .timeline-item:last-child:before {
+            height: 0;
+        }
+        
+        .timeline-date {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .timeline-content {
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        #loginSection, #adminSection, #providerSection {
+            display: none;
+        }
+        
+        #welcomeSection {
+            display: block;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            padding: 3px 6px;
+            border-radius: 50%;
+            background-color: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+        }
+        
+        .demo-notice {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--primary);">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-project-diagram me-2"></i>SDA Automatización</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" id="welcomeLink">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="loginLink">Acceso</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="aboutLink">Acerca de</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <div class="container mt-4" id="welcomeSection">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <h1 class="display-4 mb-4">Sistema de Automatización de SDA</h1>
+                        <p class="lead">Plataforma para la gestión eficiente de Sistemas Dinámicos de Adquisición</p>
+                        <hr class="my-4">
+                        <p>Esta herramienta permite automatizar el proceso de invitación a licitaciones, la gestión de proveedores y el seguimiento de ofertas.</p>
+                        <div class="mt-4">
+                            <button class="btn btn-primary btn-lg me-2" id="directAdminBtn">Acceso Administrador</button>
+                            <button class="btn btn-outline-primary btn-lg" id="directProviderBtn">Acceso Proveedor</button>
+                        </div>
+                        <div class="mt-3">
+                            <div class="demo-notice">
+                                <i class="fas fa-info-circle me-2"></i> Versión de demostración: Acceso directo sin credenciales
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center py-4">
+                        <i class="fas fa-envelope-open-text fa-3x mb-3" style="color: var(--primary);"></i>
+                        <h4>Automatización de Invitaciones</h4>
+                        <p>Envío automático de invitaciones a todos los operadores económicos cualificados en el SDA.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center py-4">
+                        <i class="fas fa-user-check fa-3x mb-3" style="color: var(--primary);"></i>
+                        <h4>Gestión de Cualificación</h4>
+                        <p>Formularios en línea con verificación automática para la inclusión de nuevos proveedores.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center py-4">
+                        <i class="fas fa-tasks fa-3x mb-3" style="color: var(--primary);"></i>
+                        <h4>Seguimiento de Ofertas</h4>
+                        <p>Sistema de registro y seguimiento de ofertas recibidas, plazos y resultados de evaluación.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Section -->
+    <div class="container mt-4" id="loginSection">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0" id="loginCardTitle">Acceso al Sistema</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="demo-notice mb-3">
+                            <i class="fas fa-info-circle me-2"></i> Versión de demostración: Haga clic en "Acceder" sin introducir credenciales
+                        </div>
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Usuario</label>
+                                <input type="text" class="form-control" id="username" placeholder="Cualquier usuario">
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Contraseña</label>
+                                <input type="password" class="form-control" id="password" placeholder="Cualquier contraseña">
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="rememberMe">
+                                <label class="form-check-label" for="rememberMe">Recordarme</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100" id="loginButton">Acceder</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Section -->
+    <div class="container-fluid" id="adminSection">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <div class="text-center mb-4">
+                    <h5>Panel de Administración</h5>
+                </div>
+                <a href="#" class="sidebar-link active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" class="sidebar-link" data-section="providers">
+                    <i class="fas fa-users"></i> Proveedores
+                </a>
+                <a href="#" class="sidebar-link" data-section="tenders">
+                    <i class="fas fa-file-contract"></i> Licitaciones
+                </a>
+                <a href="#" class="sidebar-link" data-section="invitations">
+                    <i class="fas fa-envelope"></i> Invitaciones
+                    <span class="notification-badge">4</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="offers">
+                    <i class="fas fa-hand-holding-usd"></i> Ofertas
+                </a>
+                <a href="#" class="sidebar-link" data-section="reports">
+                    <i class="fas fa-chart-bar"></i> Informes
+                </a>
+                <a href="#" class="sidebar-link" data-section="settings">
+                    <i class="fas fa-cog"></i> Configuración
+                </a>
+                <a href="#" class="sidebar-link" id="adminLogout">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+            
+            <!-- Content -->
+            <div class="col-md-10 content">
+                <div class="demo-notice mb-3">
+                    <i class="fas fa-info-circle me-2"></i> Versión de demostración: Todas las funcionalidades son simuladas
+                </div>
+                
+                <!-- Dashboard Section -->
+                <div id="dashboard-section">
+                    <h2 class="section-title">Dashboard</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="dashboard-stats stats-primary">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <h3>4</h3>
+                                <p>Proveedores Activos</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dashboard-stats stats-secondary">
+                                <i class="fas fa-file-contract fa-2x mb-2"></i>
+                                <h3>2</h3>
+                                <p>Licitaciones Activas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dashboard-stats stats-success">
+                                <i class="fas fa-envelope fa-2x mb-2"></i>
+                                <h3>8</h3>
+                                <p>Invitaciones Enviadas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dashboard-stats stats-warning">
+                                <i class="fas fa-hand-holding-usd fa-2x mb-2"></i>
+                                <h3>5</h3>
+                                <p>Ofertas Recibidas</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Licitaciones Recientes</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Referencia</th>
+                                                <th>Título</th>
+                                                <th>Fecha Límite</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>SDA-2025-001</td>
+                                                <td>Suministro de equipos informáticos</td>
+                                                <td>15/10/2025</td>
+                                                <td><span class="badge badge-status badge-active">Activa</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>SDA-2025-002</td>
+                                                <td>Servicios de mantenimiento</td>
+                                                <td>22/10/2025</td>
+                                                <td><span class="badge badge-status badge-active">Activa</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>SDA-2025-003</td>
+                                                <td>Suministro de material de oficina</td>
+                                                <td>05/09/2025</td>
+                                                <td><span class="badge badge-status badge-expired">Cerrada</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Actividad Reciente</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="timeline">
+                                        <div class="timeline-item">
+                                            <div class="timeline-date">Hoy, 10:30</div>
+                                            <div class="timeline-content">
+                                                <strong>Oferta recibida</strong> de Tecnología Avanzada S.L. para la licitación SDA-2025-001
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <div class="timeline-date">Hoy, 09:15</div>
+                                            <div class="timeline-content">
+                                                <strong>Oferta recibida</strong> de Informática Global S.A. para la licitación SDA-2025-001
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <div class="timeline-date">Ayer, 16:45</div>
+                                            <div class="timeline-content">
+                                                <strong>Nueva licitación creada:</strong> SDA-2025-002 - Servicios de mantenimiento
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <div class="timeline-date">Ayer, 14:20</div>
+                                            <div class="timeline-content">
+                                                <strong>Invitaciones enviadas</strong> para la licitación SDA-2025-001 a 4 proveedores
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Providers Section -->
+                <div id="providers-section" style="display: none;">
+                    <h2 class="section-title">Gestión de Proveedores</h2>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Buscar proveedor...">
+                                <button class="btn btn-primary" type="button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProviderModal">
+                                <i class="fas fa-plus me-2"></i>Añadir Proveedor
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Proveedores Registrados</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>CIF/NIF</th>
+                                        <th>Categoría</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>PRV-001</td>
+                                        <td>Tecnología Avanzada S.L.</td>
+                                        <td>B12345678</td>
+                                        <td>Informática</td>
+                                        <td><span class="badge badge-status badge-active">Activo</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>PRV-002</td>
+                                        <td>Informática Global S.A.</td>
+                                        <td>A87654321</td>
+                                        <td>Informática</td>
+                                        <td><span class="badge badge-status badge-active">Activo</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>PRV-003</td>
+                                        <td>Suministros Oficina Express</td>
+                                        <td>B98765432</td>
+                                        <td>Material de Oficina</td>
+                                        <td><span class="badge badge-status badge-active">Activo</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>PRV-004</td>
+                                        <td>Mantenimientos Técnicos S.L.</td>
+                                        <td>B23456789</td>
+                                        <td>Servicios</td>
+                                        <td><span class="badge badge-status badge-active">Activo</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tenders Section -->
+                <div id="tenders-section" style="display: none;">
+                    <h2 class="section-title">Gestión de Licitaciones</h2>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Buscar licitación...">
+                                <button class="btn btn-primary" type="button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTenderModal">
+                                <i class="fas fa-plus me-2"></i>Nueva Licitación
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Licitaciones</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Referencia</th>
+                                        <th>Título</th>
+                                        <th>Fecha Publicación</th>
+                                        <th>Fecha Límite</th>
+                                        <th>Invitaciones</th>
+                                        <th>Ofertas</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>SDA-2025-001</td>
+                                        <td>Suministro de equipos informáticos</td>
+                                        <td>01/10/2025</td>
+                                        <td>15/10/2025</td>
+                                        <td>4</td>
+                                        <td>2</td>
+                                        <td><span class="badge badge-status badge-active">Activa</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>SDA-2025-002</td>
+                                        <td>Servicios de mantenimiento</td>
+                                        <td>02/10/2025</td>
+                                        <td>22/10/2025</td>
+                                        <td>4</td>
+                                        <td>3</td>
+                                        <td><span class="badge badge-status badge-active">Activa</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>SDA-2025-003</td>
+                                        <td>Suministro de material de oficina</td>
+                                        <td>15/08/2025</td>
+                                        <td>05/09/2025</td>
+                                        <td>4</td>
+                                        <td>4</td>
+                                        <td><span class="badge badge-status badge-expired">Cerrada</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Invitations Section -->
+                <div id="invitations-section" style="display: none;">
+                    <h2 class="section-title">Gestión de Invitaciones</h2>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Nueva Invitación</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="invitationForm">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="tenderSelect" class="form-label">Licitación</label>
+                                        <select class="form-select" id="tenderSelect" required>
+                                            <option value="" selected disabled>Seleccionar licitación</option>
+                                            <option value="SDA-2025-001">SDA-2025-001 - Suministro de equipos informáticos</option>
+                                            <option value="SDA-2025-002">SDA-2025-002 - Servicios de mantenimiento</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="invitationDate" class="form-label">Fecha de Invitación</label>
+                                        <input type="date" class="form-control" id="invitationDate" value="2025-10-01" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Seleccionar Proveedores</label>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="card provider-card mb-2">
+                                                <div class="card-body">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" value="PRV-001" id="provider1" checked>
+                                                        <label class="form-check-label" for="provider1">
+                                                            <strong>Tecnología Avanzada S.L.</strong><br>
+                                                            <small class="text-muted">Categoría: Informática</small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="card provider-card mb-2">
+                                                <div class="card-body">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" value="PRV-002" id="provider2" checked>
+                                                        <label class="form-check-label" for="provider2">
+                                                            <strong>Informática Global S.A.</strong><br>
+                                                            <small class="text-muted">Categoría: Informática</small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card provider-card mb-2">
+                                                <div class="card-body">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" value="PRV-003" id="provider3" checked>
+                                                        <label class="form-check-label" for="provider3">
+                                                            <strong>Suministros Oficina Express</strong><br>
+                                                            <small class="text-muted">Categoría: Material de Oficina</small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="card provider-card mb-2">
+                                                <div class="card-body">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" value="PRV-004" id="provider4" checked>
+                                                        <label class="form-check-label" for="provider4">
+                                                            <strong>Mantenimientos Técnicos S.L.</strong><br>
+                                                            <small class="text-muted">Categoría: Servicios</small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="invitationMessage" class="form-label">Mensaje de Invitación</label>
+                                    <textarea class="form-control" id="invitationMessage" rows="4" required>Estimado proveedor,
+
+Por la presente, le invitamos a participar en la licitación específica dentro del Sistema Dinámico de Adquisición. Puede acceder a los pliegos y presentar su oferta a través de nuestra plataforma.
+
+Atentamente,
+Departamento de Contratación</textarea>
+                                </div>
+                                
+                                <div class="text-end">
+                                    <button type="button" class="btn btn-secondary me-2">Vista Previa</button>
+                                    <button type="button" class="btn btn-primary" id="sendInvitationsBtn">Enviar Invitaciones</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Historial de Invitaciones</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Licitación</th>
+                                        <th>Proveedor</th>
+                                        <th>Fecha Envío</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>INV-001</td>
+                                        <td>SDA-2025-001</td>
+                                        <td>Tecnología Avanzada S.L.</td>
+                                        <td>01/10/2025</td>
+                                        <td><span class="badge badge-status badge-active">Enviada</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-redo"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>INV-002</td>
+                                        <td>SDA-2025-001</td>
+                                        <td>Informática Global S.A.</td>
+                                        <td>01/10/2025</td>
+                                        <td><span class="badge badge-status badge-active">Enviada</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-redo"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>INV-003</td>
+                                        <td>SDA-2025-001</td>
+                                        <td>Suministros Oficina Express</td>
+                                        <td>01/10/2025</td>
+                                        <td><span class="badge badge-status badge-active">Enviada</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-redo"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>INV-004</td>
+                                        <td>SDA-2025-001</td>
+                                        <td>Mantenimientos Técnicos S.L.</td>
+                                        <td>01/10/2025</td>
+                                        <td><span class="badge badge-status badge-active">Enviada</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-redo"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Offers Section -->
+                <div id="offers-section" style="display: none;">
+                    <h2 class="section-title">Gestión de Ofertas</h2>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Ofertas Recibidas</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Licitación</th>
+                                        <th>Proveedor</th>
+                                        <th>Fecha Presentación</th>
+                                        <th>Importe</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>OFE-001</td>
+                                        <td>SDA-2025-001</td>
+                                        <td>Tecnología Avanzada S.L.</td>
+                                        <td>05/10/2025</td>
+                                        <td>45.000,00 €</td>
+                                        <td><span class="badge badge-status badge-pending">En evaluación</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-success me-1"><i class="fas fa-check"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>OFE-002</td>
+                                        <td>SDA-2025-001</td>
+                                        <td>Informática Global S.A.</td>
+                                        <td>07/10/2025</td>
+                                        <td>48.500,00 €</td>
+                                        <td><span class="badge badge-status badge-pending">En evaluación</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-success me-1"><i class="fas fa-check"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>OFE-003</td>
+                                        <td>SDA-2025-002</td>
+                                        <td>Mantenimientos Técnicos S.L.</td>
+                                        <td>08/10/2025</td>
+                                        <td>12.000,00 €</td>
+                                        <td><span class="badge badge-status badge-pending">En evaluación</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-success me-1"><i class="fas fa-check"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reports Section -->
+                <div id="reports-section" style="display: none;">
+                    <h2 class="section-title">Informes y Estadísticas</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Informes Disponibles</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="list-group">
+                                        <a href="#" class="list-group-item list-group-item-action">
+                                            <div class="d-flex w-100 justify-content-between">
+                                                <h5 class="mb-1">Informe de Participación</h5>
+                                                <small>PDF</small>
+                                            </div>
+                                            <p class="mb-1">Análisis de la participación de proveedores en licitaciones</p>
+                                        </a>
+                                        <a href="#" class="list-group-item list-group-item-action">
+                                            <div class="d-flex w-100 justify-content-between">
+                                                <h5 class="mb-1">Informe de Ahorro</h5>
+                                                <small>Excel</small>
+                                            </div>
+                                            <p class="mb-1">Cálculo del ahorro obtenido respecto a precios de mercado</p>
+                                        </a>
+                                        <a href="#" class="list-group-item list-group-item-action">
+                                            <div class="d-flex w-100 justify-content-between">
+                                                <h5 class="mb-1">Informe de Tiempos</h5>
+                                                <small>PDF</small>
+                                            </div>
+                                            <p class="mb-1">Análisis de los tiempos de tramitación</p>
+                                        </a>
+                                        <a href="#" class="list-group-item list-group-item-action">
+                                            <div class="d-flex w-100 justify-content-between">
+                                                <h5 class="mb-1">Informe de Actividad</h5>
+                                                <small>Excel</small>
+                                            </div>
+                                            <p class="mb-1">Resumen de la actividad del SDA</p>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Generar Nuevo Informe</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="reportType" class="form-label">Tipo de Informe</label>
+                                            <select class="form-select" id="reportType" required>
+                                                <option value="" selected disabled>Seleccionar tipo</option>
+                                                <option value="participation">Informe de Participación</option>
+                                                <option value="savings">Informe de Ahorro</option>
+                                                <option value="times">Informe de Tiempos</option>
+                                                <option value="activity">Informe de Actividad</option>
+                                            </select>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <label for="startDate" class="form-label">Fecha Inicio</label>
+                                                <input type="date" class="form-control" id="startDate">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="endDate" class="form-label">Fecha Fin</label>
+                                                <input type="date" class="form-control" id="endDate">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="reportFormat" class="form-label">Formato</label>
+                                            <select class="form-select" id="reportFormat" required>
+                                                <option value="pdf">PDF</option>
+                                                <option value="excel">Excel</option>
+                                                <option value="csv">CSV</option>
+                                            </select>
+                                        </div>
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-primary">Generar Informe</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Section -->
+                <div id="settings-section" style="display: none;">
+                    <h2 class="section-title">Configuración</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Configuración General</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="orgName" class="form-label">Nombre de la Organización</label>
+                                            <input type="text" class="form-control" id="orgName" value="Administración Pública">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="orgEmail" class="form-label">Email de Contacto</label>
+                                            <input type="email" class="form-control" id="orgEmail" value="contratacion@administracion.es">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="defaultDeadlineDays" class="form-label">Plazo por defecto para ofertas (días)</label>
+                                            <input type="number" class="form-control" id="defaultDeadlineDays" value="15">
+                                        </div>
+                                        <div class="mb-3 form-check">
+                                            <input type="checkbox" class="form-check-input" id="autoNotifications" checked>
+                                            <label class="form-check-label" for="autoNotifications">Notificaciones automáticas</label>
+                                        </div>
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Plantillas de Correo</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="emailTemplate" class="form-label">Plantilla de Invitación</label>
+                                            <textarea class="form-control" id="emailTemplate" rows="8">Estimado proveedor,
+
+Por la presente, le invitamos a participar en la licitación específica [REFERENCIA] dentro del Sistema Dinámico de Adquisición.
+
+Título: [TITULO]
+Fecha límite: [FECHA_LIMITE]
+
+Puede acceder a los pliegos y presentar su oferta a través de nuestra plataforma.
+
+Atentamente,
+Departamento de Contratación</textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="emailSignature" class="form-label">Firma de Correo</label>
+                                            <textarea class="form-control" id="emailSignature" rows="4">Departamento de Contratación
+Administración Pública
+Tel: +34 91 123 45 67
+contratacion@administracion.es</textarea>
+                                        </div>
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-primary">Guardar Plantillas</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Provider Section -->
+    <div class="container-fluid" id="providerSection">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <div class="text-center mb-4">
+                    <h5>Panel de Proveedor</h5>
+                </div>
+                <a href="#" class="sidebar-link active" data-section="provider-dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" class="sidebar-link" data-section="provider-invitations">
+                    <i class="fas fa-envelope"></i> Invitaciones
+                    <span class="notification-badge">2</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="provider-offers">
+                    <i class="fas fa-hand-holding-usd"></i> Mis Ofertas
+                </a>
+                <a href="#" class="sidebar-link" data-section="provider-profile">
+                    <i class="fas fa-user-circle"></i> Mi Perfil
+                </a>
+                <a href="#" class="sidebar-link" id="providerLogout">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+            
+            <!-- Content -->
+            <div class="col-md-10 content">
+                <div class="demo-notice mb-3">
+                    <i class="fas fa-info-circle me-2"></i> Versión de demostración: Todas las funcionalidades son simuladas
+                </div>
+                
+                <!-- Provider Dashboard Section -->
+                <div id="provider-dashboard-section">
+                    <h2 class="section-title">Dashboard de Proveedor</h2>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i> Bienvenido al panel de proveedor. Tiene 2 nuevas invitaciones a licitaciones.
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="dashboard-stats stats-primary">
+                                <i class="fas fa-envelope fa-2x mb-2"></i>
+                                <h3>2</h3>
+                                <p>Invitaciones Pendientes</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="dashboard-stats stats-secondary">
+                                <i class="fas fa-hand-holding-usd fa-2x mb-2"></i>
+                                <h3>1</h3>
+                                <p>Ofertas Presentadas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="dashboard-stats stats-success">
+                                <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                <h3>1</h3>
+                                <p>Contratos Adjudicados</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Invitaciones Recientes</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Referencia</th>
+                                                <th>Título</th>
+                                                <th>Fecha Límite</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>SDA-2025-001</td>
+                                                <td>Suministro de equipos informáticos</td>
+                                                <td>15/10/2025</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                                    <button class="btn btn-sm btn-primary"><i class="fas fa-file-alt me-1"></i>Ofertar</button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>SDA-2025-002</td>
+                                                <td>Servicios de mantenimiento</td>
+                                                <td>22/10/2025</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                                    <button class="btn btn-sm btn-primary"><i class="fas fa-file-alt me-1"></i>Ofertar</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Mis Ofertas</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Referencia</th>
+                                                <th>Título</th>
+                                                <th>Fecha Presentación</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>SDA-2025-003</td>
+                                                <td>Suministro de material de oficina</td>
+                                                <td>25/08/2025</td>
+                                                <td><span class="badge badge-status badge-active">Adjudicada</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Provider Invitations Section -->
+                <div id="provider-invitations-section" style="display: none;">
+                    <h2 class="section-title">Invitaciones a Licitaciones</h2>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Invitación a Licitación: SDA-2025-001</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h4>Suministro de equipos informáticos</h4>
+                                    <p class="text-muted">Referencia: SDA-2025-001</p>
+                                    
+                                    <div class="mb-3">
+                                        <h5>Descripción</h5>
+                                        <p>Suministro de equipos informáticos para renovación del parque tecnológico de la administración. Se requieren ordenadores de sobremesa, portátiles y periféricos según las especificaciones técnicas detalladas en los pliegos.</p>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <h5>Fecha de Publicación</h5>
+                                            <p>01/10/2025</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h5>Fecha Límite</h5>
+                                            <p>15/10/2025</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <h5>Documentación</h5>
+                                        <ul class="list-group">
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Pliego de Prescripciones Técnicas
+                                                <a href="#" class="btn btn-sm btn-outline-primary"><i class="fas fa-download me-1"></i>Descargar</a>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Pliego de Cláusulas Administrativas
+                                                <a href="#" class="btn btn-sm btn-outline-primary"><i class="fas fa-download me-1"></i>Descargar</a>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Anexos y Formularios
+                                                <a href="#" class="btn btn-sm btn-outline-primary"><i class="fas fa-download me-1"></i>Descargar</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Acciones</h5>
+                                            <p class="card-text">Puede presentar su oferta hasta el 15/10/2025 a las 23:59h.</p>
+                                            <button class="btn btn-primary w-100 mb-2" id="showOfferFormBtn">Presentar Oferta</button>
+                                            <button class="btn btn-outline-secondary w-100">Solicitar Aclaración</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card mt-3">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Información de Contacto</h5>
+                                            <p><i class="fas fa-user me-2"></i> Departamento de Contratación</p>
+                                            <p><i class="fas fa-envelope me-2"></i> contratacion@administracion.es</p>
+                                            <p><i class="fas fa-phone me-2"></i> +34 91 123 45 67</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="offerFormSection" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Formulario de Presentación de Oferta</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="offerSubmissionForm">
+                                    <div class="mb-3">
+                                        <label for="offerReference" class="form-label">Referencia de la Licitación</label>
+                                        <input type="text" class="form-control" id="offerReference" value="SDA-2025-001" readonly>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="offerTitle" class="form-label">Título de la Licitación</label>
+                                        <input type="text" class="form-control" id="offerTitle" value="Suministro de equipos informáticos" readonly>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="offerAmount" class="form-label">Importe Total de la Oferta (€, sin IVA)</label>
+                                        <input type="number" class="form-control" id="offerAmount" step="0.01" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="offerDeliveryTime" class="form-label">Plazo de Entrega (días)</label>
+                                        <input type="number" class="form-control" id="offerDeliveryTime" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="offerWarranty" class="form-label">Garantía Ofrecida (meses)</label>
+                                        <input type="number" class="form-control" id="offerWarranty" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="offerDescription" class="form-label">Descripción de la Oferta</label>
+                                        <textarea class="form-control" id="offerDescription" rows="4" required></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="offerDocuments" class="form-label">Documentación Técnica</label>
+                                        <input type="file" class="form-control" id="offerDocuments" multiple>
+                                        <div class="form-text">Puede adjuntar múltiples archivos (máx. 10MB por archivo)</div>
+                                    </div>
+                                    
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="termsCheck" required>
+                                        <label class="form-check-label" for="termsCheck">Acepto los términos y condiciones de la licitación</label>
+                                    </div>
+                                    
+                                    <div class="text-end">
+                                        <button type="button" class="btn btn-secondary me-2" id="cancelOfferBtn">Cancelar</button>
+                                        <button type="button" class="btn btn-primary" id="submitOfferBtn">Presentar Oferta</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Provider Offers Section -->
+                <div id="provider-offers-section" style="display: none;">
+                    <h2 class="section-title">Mis Ofertas</h2>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Ofertas Presentadas</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Referencia</th>
+                                        <th>Título</th>
+                                        <th>Fecha Presentación</th>
+                                        <th>Importe</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>SDA-2025-003</td>
+                                        <td>Suministro de material de oficina</td>
+                                        <td>25/08/2025</td>
+                                        <td>15.750,00 €</td>
+                                        <td><span class="badge badge-status badge-active">Adjudicada</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Provider Profile Section -->
+                <div id="provider-profile-section" style="display: none;">
+                    <h2 class="section-title">Mi Perfil</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Información de la Empresa</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="companyName" class="form-label">Nombre de la Empresa</label>
+                                            <input type="text" class="form-control" id="companyName" value="Tecnología Avanzada S.L.">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="companyCif" class="form-label">CIF/NIF</label>
+                                            <input type="text" class="form-control" id="companyCif" value="B12345678">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="companyAddress" class="form-label">Dirección</label>
+                                            <input type="text" class="form-control" id="companyAddress" value="Calle Tecnología, 123">
+                                        </div>
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <label for="companyCity" class="form-label">Ciudad</label>
+                                                <input type="text" class="form-control" id="companyCity" value="Madrid">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="companyZip" class="form-label">Código Postal</label>
+                                                <input type="text" class="form-control" id="companyZip" value="28001">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="companyPhone" class="form-label">Teléfono</label>
+                                            <input type="tel" class="form-control" id="companyPhone" value="+34 91 234 56 78">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="companyEmail" class="form-label">Email</label>
+                                            <input type="email" class="form-control" id="companyEmail" value="info@tecnologiaavanzada.es">
+                                        </div>
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Categorías y Certificaciones</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label class="form-label">Categorías de Productos/Servicios</label>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="catInformatica" checked>
+                                                <label class="form-check-label" for="catInformatica">Informática</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="catSoftware">
+                                                <label class="form-check-label" for="catSoftware">Software</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="catRedes">
+                                                <label class="form-check-label" for="catRedes">Redes y Comunicaciones</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="catMantenimiento">
+                                                <label class="form-check-label" for="catMantenimiento">Mantenimiento</label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="certifications" class="form-label">Certificaciones</label>
+                                            <textarea class="form-control" id="certifications" rows="4">ISO 9001:2015
+ISO 14001:2015
+ISO/IEC 27001:2013</textarea>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="certDocs" class="form-label">Documentos de Certificación</label>
+                                            <input type="file" class="form-control" id="certDocs" multiple>
+                                            <div class="form-text">Puede adjuntar múltiples archivos (máx. 10MB por archivo)</div>
+                                        </div>
+                                        
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Cambiar Contraseña</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="currentPassword" class="form-label">Contraseña Actual</label>
+                                            <input type="password" class="form-control" id="currentPassword" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="newPassword" class="form-label">Nueva Contraseña</label>
+                                            <input type="password" class="form-control" id="newPassword" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="confirmPassword" class="form-label">Confirmar Contraseña</label>
+                                            <input type="password" class="form-control" id="confirmPassword" required>
+                                        </div>
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-primary">Cambiar Contraseña</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Operación Exitosa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-check-circle fa-4x text-success"></i>
+                    </div>
+                    <p class="text-center" id="successMessage">La operación se ha completado con éxito.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navigation
+        document.getElementById('welcomeLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection('welcomeSection');
+        });
+        
+        document.getElementById('loginLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection('loginSection');
+        });
+        
+        // Direct access buttons (no login required)
+        document.getElementById('directAdminBtn').addEventListener('click', function() {
+            showSection('adminSection');
+        });
+        
+        document.getElementById('directProviderBtn').addEventListener('click', function() {
+            showSection('providerSection');
+        });
+        
+        document.getElementById('adminLoginBtn').addEventListener('click', function() {
+            showSection('loginSection');
+            document.getElementById('loginCardTitle').textContent = 'Acceso de Administrador';
+            document.getElementById('loginButton').setAttribute('data-role', 'admin');
+        });
+        
+        document.getElementById('providerLoginBtn').addEventListener('click', function() {
+            showSection('loginSection');
+            document.getElementById('loginCardTitle').textContent = 'Acceso de Proveedor';
+            document.getElementById('loginButton').setAttribute('data-role', 'provider');
+        });
+        
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const role = document.getElementById('loginButton').getAttribute('data-role');
+            if (role === 'admin') {
+                showSection('adminSection');
+            } else if (role === 'provider') {
+                showSection('providerSection');
+            }
+        });
+        
+        document.getElementById('adminLogout').addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection('welcomeSection');
+        });
+        
+        document.getElementById('providerLogout').addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection('welcomeSection');
+        });
+        
+        // Admin sidebar navigation
+        document.querySelectorAll('#adminSection .sidebar-link').forEach(link => {
+            if (link.id !== 'adminLogout') {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    
+                    // Hide all sections
+                    document.querySelectorAll('#adminSection .content > div[id$="-section"]').forEach(div => {
+                        div.style.display = 'none';
+                    });
+                    
+                    // Show selected section
+                    document.getElementById(section + '-section').style.display = 'block';
+                    
+                    // Update active link
+                    document.querySelectorAll('#adminSection .sidebar-link').forEach(l => {
+                        l.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            }
+        });
+        
+        // Provider sidebar navigation
+        document.querySelectorAll('#providerSection .sidebar-link').forEach(link => {
+            if (link.id !== 'providerLogout') {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    
+                    // Hide all sections
+                    document.querySelectorAll('#providerSection .content > div[id$="-section"]').forEach(div => {
+                        div.style.display = 'none';
+                    });
+                    
+                    // Show selected section
+                    document.getElementById(section + '-section').style.display = 'block';
+                    
+                    // Update active link
+                    document.querySelectorAll('#providerSection .sidebar-link').forEach(l => {
+                        l.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            }
+        });
+        
+        // Provider offer form
+        document.getElementById('showOfferFormBtn').addEventListener('click', function() {
+            document.getElementById('offerFormSection').style.display = 'block';
+            this.disabled = true;
+        });
+        
+        document.getElementById('cancelOfferBtn').addEventListener('click', function() {
+            document.getElementById('offerFormSection').style.display = 'none';
+            document.getElementById('showOfferFormBtn').disabled = false;
+        });
+        
+        document.getElementById('submitOfferBtn').addEventListener('click', function() {
+            // Validate form
+            const form = document.getElementById('offerSubmissionForm');
+            if (form.checkValidity()) {
+                // Show success modal
+                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                document.getElementById('successMessage').textContent = 'Su oferta ha sido presentada correctamente.';
+                successModal.show();
+                
+                // Hide form
+                document.getElementById('offerFormSection').style.display = 'none';
+                document.getElementById('showOfferFormBtn').disabled = true;
+                document.getElementById('showOfferFormBtn').textContent = 'Oferta Presentada';
+                document.getElementById('showOfferFormBtn').classList.remove('btn-primary');
+                document.getElementById('showOfferFormBtn').classList.add('btn-success');
+            } else {
+                form.reportValidity();
+            }
+        });
+        
+        // Send invitations button
+        document.getElementById('sendInvitationsBtn').addEventListener('click', function() {
+            // Show success modal
+            const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+            document.getElementById('successMessage').textContent = 'Las invitaciones han sido enviadas correctamente a los proveedores seleccionados.';
+            successModal.show();
+        });
+        
+        // Helper function to show sections
+        function showSection(sectionId) {
+            // Hide all sections
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'none';
+            document.getElementById('providerSection').style.display = 'none';
+            
+            // Show selected section
+            document.getElementById(sectionId).style.display = 'block';
+        }
+    </script>
+</body>
+</html>
